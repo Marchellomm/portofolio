@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marchelo Michaell Maramis | Portfolio</title>
+    
+    <!-- Google Fonts: Inter & Space Grotesk -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        darkBg: '#0b0f17',
+                        cardBg: 'rgba(15, 23, 42, 0.55)',
+                        accentBlue: '#38bdf8',
+                        accentIndigo: '#818cf8',
+                    },
+                    animation: {
+                        'float': 'float 7s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-8px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Background & Global Styling */
+        body {
+            background-color: #0b0f17;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* Background Canvas */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.55;
+        }
+
+        /* Subtle Ambient Glow (Calm & Minimalist) */
+        .ambient-blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(140px);
+            z-index: -2;
+            opacity: 0.12;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Utilities */
+        .glass-nav {
+            background: rgba(11, 15, 23, 0.8);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+        }
+
+        .glass-card {
+            background: rgba(15, 23, 42, 0.45);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            transition: all 0.3s ease;
+        }
+
+        .glass-card:hover {
+            border-color: rgba(56, 189, 248, 0.3);
+            box-shadow: 0 10px 28px -10px rgba(15, 23, 42, 0.65);
+            transform: translateY(-3px);
+        }
+
+        /* Clean Minimalist Border for Profile Picture */
+        .profile-ring-wrapper {
+            position: relative;
+            padding: 4px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.65), rgba(148, 163, 184, 0.2), rgba(129, 140, 248, 0.55));
+            box-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.6);
+        }
+
+        /* Soft Gradient Text */
+        .text-gradient {
+            background: linear-gradient(90deg, #7dd3fc, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Scroll Reveal Animation */
+        .reveal {
+            opacity: 0;
+            transform: translateY(22px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 7px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0b0f17;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        /* Typing Cursor */
+        .typing-cursor {
+            display: inline-block;
+            width: 2px;
+            height: 1.05em;
+            background-color: #7dd3fc;
+            margin-left: 4px;
+            vertical-align: middle;
+            animation: blink 0.9s infinite;
+        }
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0; }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-sky-500/20 selection:text-sky-200">
+
+    <!-- Subtle Ambient Blobs & Minimalist Particle Canvas -->
+    <div class="ambient-blob w-[420px] h-[420px] bg-sky-500 top-[-120px] left-[-100px]"></div>
+    <div class="ambient-blob w-[460px] h-[460px] bg-indigo-500 bottom-[8%] right-[-140px]"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Hidden File Input for Local Profile Photo Upload -->
+    <input type="file" id="photo-upload-input" accept="image/*" class="hidden">
+
+    <!-- Navigation Bar (Sticky Glassmorphism) -->
+    <header class="fixed top-0 left-0 right-0 z-50 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 md:h-20">
+                <!-- Logo -->
+                <a href="#beranda" class="font-display font-bold text-xl sm:text-2xl tracking-tight text-white hover:text-sky-300 transition-colors">
+                    Marchelo
+                </a>
+
+                <!-- Desktop Navigation Links -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+                    <a href="#beranda" class="hover:text-sky-300 transition-colors">Beranda</a>
+                    <a href="#tentang" class="hover:text-sky-300 transition-colors">Tentang</a>
+                    <a href="#pengalaman" class="hover:text-sky-300 transition-colors">Pengalaman & Pendidikan</a>
+                    <a href="#keahlian" class="hover:text-sky-300 transition-colors">Keahlian</a>
+                    <a href="#proyek" class="hover:text-sky-300 transition-colors">Proyek</a>
+                    <a href="#kontak" class="px-5 py-2 rounded-full bg-sky-500/90 hover:bg-sky-400 text-slate-950 font-semibold transition-all">
+                        Hubungi Saya
+                    </a>
+                </nav>
+
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" aria-label="Buka Menu" class="md:hidden p-2 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800/70 transition-colors">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-slate-800/80 bg-[#0b0f17]/95 backdrop-blur-xl px-4 pt-3 pb-6 space-y-2">
+            <a href="#beranda" class="mobile-link block px-4 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/70 hover:text-sky-300">Beranda</a>
+            <a href="#tentang" class="mobile-link block px-4 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/70 hover:text-sky-300">Tentang</a>
+            <a href="#pengalaman" class="mobile-link block px-4 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/70 hover:text-sky-300">Pengalaman & Pendidikan</a>
+            <a href="#keahlian" class="mobile-link block px-4 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/70 hover:text-sky-300">Keahlian</a>
+            <a href="#proyek" class="mobile-link block px-4 py-2.5 rounded-lg text-slate-200 hover:bg-slate-800/70 hover:text-sky-300">Proyek</a>
+            <a href="#kontak" class="mobile-link block px-4 py-2.5 mt-2 text-center rounded-xl bg-sky-500 text-slate-950 font-semibold">Hubungi Saya</a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- HERO SECTION -->
+        <section id="beranda" class="min-h-screen flex items-center pt-24 pb-16 px-4 sm:px-6 lg:px-8 relative">
+            <div class="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
+                
+                <!-- Left Column: Intro Text -->
+                <div class="lg:col-span-7 text-center lg:text-left order-2 lg:order-1">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-slate-800/70 border border-slate-700/80 text-sky-300 text-xs sm:text-sm font-medium mb-6">
+                        <span class="w-1.5 h-1.5 rounded-full bg-sky-400"></span>
+                        Mahasiswa Teknik Komputer • Telkom University
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-tight mb-4 text-white">
+                        Halo, Saya <br>
+                        <span class="text-gradient">Marchelo Michaell Maramis</span>
+                    </h1>
+
+                    <div class="text-lg sm:text-xl md:text-2xl text-slate-300 font-medium h-10 mb-6 flex items-center justify-center lg:justify-start">
+                        <span id="typing-text"></span><span class="typing-cursor"></span>
+                    </div>
+
+                    <p class="text-slate-400 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 mb-8 leading-relaxed">
+                        Mahasiswa aktif Teknik Komputer di Fakultas Teknik Elektro, Telkom University (Angkatan 2025 • TK49-05). Berfokus pada pengembangan web full-stack (PHP & Database), game development, dan desain antarmuka yang bersih serta fungsional.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                        <a href="#proyek" class="w-full sm:w-auto px-8 py-3.5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-layer-group"></i> Lihat Karya & Proyek
+                        </a>
+                        <a href="#kontak" class="w-full sm:w-auto px-8 py-3.5 rounded-full glass-card text-slate-200 font-semibold hover:text-sky-300 flex items-center justify-center gap-2">
+                            <i class="fa-regular fa-paper-plane"></i> Kontak Saya
+                        </a>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-3 gap-4 mt-12 pt-8 border-t border-slate-800/80 max-w-lg mx-auto lg:mx-0">
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-slate-100">2025</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">Telkom Univ.</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-slate-100">1+ Thn</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">Exp. Magang</div>
+                        </div>
+                        <div>
+                            <div class="font-display font-bold text-2xl sm:text-3xl text-slate-100">2+</div>
+                            <div class="text-xs sm:text-sm text-slate-400 mt-1">Proyek Utama</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Profile Photo with Upload Feature -->
+                <div class="lg:col-span-5 flex flex-col items-center order-1 lg:order-2">
+                    <div class="relative animate-float">
+                        <!-- Clean Gradient Border Frame -->
+                        <div class="profile-ring-wrapper w-64 h-64 sm:w-72 sm:h-72 lg:w-80 lg:h-80">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-slate-900 relative group">
+                                <img id="profile-img-preview" 
+                                     src="Marchel.jpg" 
+                                     onerror="this.src='https://placehold.co/500x500/0f172a/7dd3fc?text=Marchelo'"
+                                     alt="Foto Profil Marchelo Michaell Maramis" 
+                                     class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                                
+                                <!-- Hover Overlay for Changing Photo -->
+                              
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Explicit Small Button Below Photo to Change Photo -->
+                 
+                    <p id="upload-feedback" class="text-xs text-sky-300 mt-2 h-4 opacity-0 transition-opacity"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ABOUT SECTION -->
+        <section id="tentang" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-sky-400 text-xs font-semibold tracking-widest uppercase">Kenali Lebih Dekat</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 text-white">Tentang <span class="text-gradient">Saya</span></h2>
+                </div>
+
+                <div class="glass-card rounded-3xl p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                    <div class="lg:col-span-7 space-y-5 text-slate-300 leading-relaxed text-base sm:text-lg">
+                        <p>
+                            Halo! Saya <strong class="text-white">Marchelo Michaell Maramis</strong>, biasa dipanggil <strong class="text-sky-300">Marcel</strong>. Saat ini saya merupakan mahasiswa aktif Program Studi S1 Teknik Komputer di Fakultas Teknik Elektro, <strong class="text-white">Telkom University (Bandung)</strong> angkatan 2025 (Kelas <strong class="text-white">TK49-05</strong>, NIM <strong class="text-white">101032500007</strong>).
+                        </p>
+                        <p>
+                            Saya memiliki minat dalam <span class="text-sky-300">pengembangan web (front-end & backend)</span>, <span class="text-emerald-300">database management dengan PHP & MySQL</span>, <span class="text-indigo-300">game development</span>, sistem komputer, serta desain antarmuka dan materi visual kreatif.
+                        </p>
+                        <p>
+                            Sebelumnya, saya juga berpengalaman magang sebagai <strong class="text-white">Junior Programmer Intern di PT Mabruka Aispro Indonesia (2023–2024)</strong>, berfokus pada web design serta pembuatan materi promosi digital.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <div class="p-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-400">Nama Panggilan</div>
+                                <div class="font-semibold text-white">Marcel</div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-location-dot"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs text-slate-400">Domisili</div>
+                                <div class="font-semibold text-white">Bandung & Jakarta Timur</div>
+                            </div>
+                        </div>
+
+                        <div class="p-4 rounded-2xl bg-slate-900/50 border border-slate-800/80 flex items-center gap-4">
+                            <div class="w-10 h-10 rounded-xl bg-slate-700/40 text-slate-300 flex items-center justify-center text-base shrink-0">
+                                <i class="fa-solid fa-envelope"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <div class="text-xs text-slate-400">Email</div>
+                                <div class="font-semibold text-white text-xs sm:text-sm truncate">marchellomichaellmaramis2724@gmail.com</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- EXPERIENCE & EDUCATION SECTION -->
+        <section id="pengalaman" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-14">
+                    <span class="text-sky-400 text-xs font-semibold tracking-widest uppercase">Perjalanan Akademik & Karier</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 text-white">Pengalaman & <span class="text-gradient">Pendidikan</span></h2>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+                    
+                    <!-- Experience Column -->
+                    <div>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl flex items-center gap-3 mb-6 text-white">
+                            <span class="w-9 h-9 rounded-xl bg-sky-500/15 text-sky-400 flex items-center justify-center text-sm"><i class="fa-solid fa-briefcase"></i></span>
+                            Pengalaman Kerja / Magang
+                        </h3>
+
+                        <div class="relative pl-6 border-l border-slate-700 space-y-8">
+                            <div class="relative glass-card rounded-2xl p-6">
+                                <!-- Timeline Dot -->
+                                <span class="absolute -left-[30px] top-6 w-3 h-3 rounded-full bg-sky-400 border-2 border-[#0b0f17]"></span>
+                                
+                                <span class="inline-block px-3 py-1 rounded-full bg-sky-500/10 text-sky-300 text-xs font-semibold mb-3">
+                                    2023 – 2024
+                                </span>
+                                <h4 class="font-display font-bold text-xl text-white">Junior Programmer Intern</h4>
+                                <div class="text-slate-300 font-medium text-sm mt-1 mb-4">PT Mabruka Aispro Indonesia</div>
+                                <p class="text-slate-400 text-sm leading-relaxed">
+                                    Berkontribusi dalam pengembangan dan desain antarmuka web, perancangan poster promosi, serta penulisan artikel promosi untuk kebutuhan digital perusahaan.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Education Column -->
+                    <div>
+                        <h3 class="font-display font-bold text-xl sm:text-2xl flex items-center gap-3 mb-6 text-white">
+                            <span class="w-9 h-9 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-sm"><i class="fa-solid fa-graduation-cap"></i></span>
+                            Riwayat Pendidikan
+                        </h3>
+
+                        <div class="relative pl-6 border-l border-slate-700 space-y-5">
+                            <!-- Telkom University -->
+                            <div class="relative glass-card rounded-2xl p-5">
+                                <span class="absolute -left-[30px] top-6 w-3 h-3 rounded-full bg-indigo-400 border-2 border-[#0b0f17]"></span>
+                                <span class="inline-block px-3 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 text-xs font-semibold mb-2">Agustus 2025 – Sekarang</span>
+                                <h4 class="font-display font-bold text-lg text-white">Telkom University</h4>
+                                <p class="text-slate-400 text-sm">S1 Teknik Komputer — Fakultas Teknik Elektro, Bandung</p>
+                            </div>
+
+                            <!-- SMK Angkasa 1 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Skill 1 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-laptop-code"></i>
+                            </div>
+                            <span class="text-sky-300 text-sm font-semibold">85%</span>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white">Web Programming</h3>
+                            <p class="text-slate-400 text-xs mt-1 leading-relaxed">HTML, CSS, JavaScript, serta pengembangan tampilan web responsif modern.</p>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-sky-400 rounded-full" style="width: 85%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skill 2: Backend & PHP -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-11 h-11 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-lg">
+                                <i class="fa-brands fa-php"></i>
+                            </div>
+                            <span class="text-emerald-300 text-sm font-semibold">82%</span>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white">Backend & PHP</h3>
+                            <p class="text-slate-400 text-xs mt-1 leading-relaxed">Pengembangan logika server-side, autentikasi pengguna, CRUD, dan REST API menggunakan PHP.</p>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-emerald-400 rounded-full" style="width: 82%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skill 3: Database & MySQL -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-11 h-11 rounded-xl bg-teal-500/10 text-teal-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-database"></i>
+                            </div>
+                            <span class="text-teal-300 text-sm font-semibold">80%</span>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white">Database & MySQL</h3>
+                            <p class="text-slate-400 text-xs mt-1 leading-relaxed">Perancangan skema relasional, query SQL, manajemen database, dan integrasi data dengan PHP.</p>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-teal-400 rounded-full" style="width: 80%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skill 4 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-gamepad"></i>
+                            </div>
+                            <span class="text-indigo-300 text-sm font-semibold">80%</span>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white">Game Development</h3>
+                            <p class="text-slate-400 text-xs mt-1 leading-relaxed">Pengembangan game strategi Tower Defense, logika gameplay, dan UI game.</p>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-indigo-400 rounded-full" style="width: 80%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skill 5 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-11 h-11 rounded-xl bg-sky-500/10 text-sky-300 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-palette"></i>
+                            </div>
+                            <span class="text-sky-300 text-sm font-semibold">88%</span>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white">Desain Grafis</h3>
+                            <p class="text-slate-400 text-xs mt-1 leading-relaxed">UI/UX Design, perancangan poster promosi, dan konten visual kreatif.</p>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-sky-300 rounded-full" style="width: 88%;"></div>
+                        </div>
+                    </div>
+
+                    <!-- Skill 6 -->
+                    <div class="glass-card rounded-2xl p-6 flex flex-col gap-4">
+                        <div class="flex items-center justify-between">
+                            <div class="w-11 h-11 rounded-xl bg-slate-700/40 text-slate-300 flex items-center justify-center text-lg">
+                                <i class="fa-solid fa-network-wired"></i>
+                            </div>
+                            <span class="text-slate-300 text-sm font-semibold">75%</span>
+                        </div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-white">Networking</h3>
+                            <p class="text-slate-400 text-xs mt-1 leading-relaxed">Konsep dasar jaringan komputer, konektivitas, dan sistem komputer.</p>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                            <div class="h-full bg-slate-400 rounded-full" style="width: 75%;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PROJECTS SECTION WITH FILTER -->
+        <section id="proyek" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-10">
+                    <span class="text-sky-400 text-xs font-semibold tracking-widest uppercase">Portofolio Pilihan</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 text-white">Proyek & <span class="text-gradient">Karya Unggulan</span></h2>
+                </div>
+
+                <!-- Interactive Filter Buttons -->
+                <div class="flex flex-wrap justify-center gap-3 mb-12">
+                    <button class="filter-btn active px-5 py-2 rounded-full text-sm font-semibold transition-all bg-sky-500 text-slate-950 cursor-pointer" data-filter="all">
+                        Semua
+                    </button>
+                    <button class="filter-btn px-5 py-2 rounded-full text-sm font-semibold transition-all glass-card text-slate-300 hover:text-white cursor-pointer" data-filter="web">
+                        Web Dev
+                    </button>
+                    <button class="filter-btn px-5 py-2 rounded-full text-sm font-semibold transition-all glass-card text-slate-300 hover:text-white cursor-pointer" data-filter="backend">
+                        Backend & PHP
+                    </button>
+                    <button class="filter-btn px-5 py-2 rounded-full text-sm font-semibold transition-all glass-card text-slate-300 hover:text-white cursor-pointer" data-filter="game">
+                        Game Dev
+                    </button>
+                    <button class="filter-btn px-5 py-2 rounded-full text-sm font-semibold transition-all glass-card text-slate-300 hover:text-white cursor-pointer" data-filter="design">
+                        Desain
+                    </button>
+                </div>
+
+                <!-- Projects Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" id="projects-grid">
+                    
+                    <!-- Project 1: Sistem Informasi & Backend Database (PHP & MySQL) -->
+                    <article class="project-card glass-card rounded-3xl overflow-hidden flex flex-col group" data-category="backend">
+                        <div class="relative h-48 overflow-hidden bg-slate-900/90 flex items-center justify-center border-b border-slate-800/70">
+                            <i class="fa-solid fa-server text-5xl text-emerald-300/80 group-hover:scale-110 transition-transform duration-500"></i>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 text-xs font-medium">
+                                Backend & PHP
+                            </span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 class="font-display font-bold text-xl text-white mb-2 group-hover:text-sky-300 transition-colors">Sistem Informasi & Database PHP</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed flex-1">
+                                Pengembangan backend aplikasi web dengan PHP & MySQL, mencakup sistem CRUD lengkap, autentikasi login, perancangan database relasional, dan REST API.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-800/80">
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-emerald-300 text-xs">PHP</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-teal-300 text-xs">MySQL</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">REST API</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 2: Tower Defense Game -->
+                    <article class="project-card glass-card rounded-3xl overflow-hidden flex flex-col group" data-category="web">
+                        <div class="relative h-48 overflow-hidden bg-slate-900/90 flex items-center justify-center border-b border-slate-800/70">
+                            <i class="fa-solid fa-code text-5xl text-sky-300/80 group-hover:scale-110 transition-transform duration-500"></i>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-200 text-xs font-medium">
+                                Web Dev
+                            </span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 class="font-display font-bold text-xl text-white mb-2 group-hover:text-sky-300 transition-colors">Web Design & Front-End</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed flex-1">
+                                Perancangan antarmuka website yang responsif dan bersih selama masa magang sebagai Junior Programmer di PT Mabruka Aispro Indonesia (2023–2024).
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-800/80">
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">Web Design</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">HTML & CSS</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">JavaScript</span>
+                            </div>
+                        </div>
+                    </article>
+
+                    <!-- Project 3: Desain Poster & Materi Promosi -->
+                    <article class="project-card glass-card rounded-3xl overflow-hidden flex flex-col group" data-category="design">
+                        <div class="relative h-48 overflow-hidden bg-slate-900/90 flex items-center justify-center border-b border-slate-800/70">
+                            <i class="fa-solid fa-pen-nib text-5xl text-slate-300/80 group-hover:scale-110 transition-transform duration-500"></i>
+                            <span class="absolute top-4 right-4 px-3 py-1 rounded-full bg-slate-700/50 border border-slate-600 text-slate-200 text-xs font-medium">
+                                Desain
+                            </span>
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col">
+                            <h3 class="font-display font-bold text-xl text-white mb-2 group-hover:text-sky-300 transition-colors">Materi Promosi & Poster Digital</h3>
+                            <p class="text-slate-400 text-sm leading-relaxed flex-1">
+                                Pembuatan poster promosi visual serta penulisan artikel promosi yang informatif untuk mendukung kebutuhan publikasi digital perusahaan.
+                            </p>
+                            <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-slate-800/80">
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">Desain Grafis</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">Poster</span>
+                                <span class="px-2.5 py-1 rounded-md bg-slate-800/80 text-slate-300 text-xs">Copywriting</span>
+                            </div>
+                        </div>
+                    </article>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT SECTION -->
+        <section id="kontak" class="py-20 px-4 sm:px-6 lg:px-8 reveal">
+            <div class="max-w-5xl mx-auto">
+                <div class="glass-card rounded-3xl p-8 sm:p-12 text-center relative overflow-hidden">
+                    <span class="text-sky-400 text-xs font-semibold tracking-widest uppercase">Mari Berkolaborasi</span>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl mt-2 mb-4 text-white">Tertarik <span class="text-gradient">Bekerja Sama?</span></h2>
+                    <p class="text-slate-400 max-w-xl mx-auto mb-8 text-sm sm:text-base">
+                        Jangan ragu untuk menghubungi saya untuk diskusi proyek web, pengembangan game, desain grafis, atau sekadar menyapa!
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                        <a href="mailto:marchellomichaellmaramis2724@gmail.com" 
+                           class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-envelope"></i> Kirim Email
+                        </a>
+                        <button onclick="copyEmail()" 
+                                id="copy-email-btn"
+                                class="w-full sm:w-auto px-7 py-3.5 rounded-full bg-slate-900/80 border border-slate-700 hover:border-sky-400/70 text-slate-200 font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer">
+                            <i class="fa-regular fa-copy text-sky-400"></i> <span>Salin Alamat Email</span>
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-center gap-6 text-sm text-slate-400 pt-6 border-t border-slate-800/80">
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-envelope text-sky-400"></i>
+                            marchellomichaellmaramis2724@gmail.com
+                        </span>
+                        <span class="flex items-center gap-2">
+                            <i class="fa-solid fa-location-dot text-indigo-400"></i>
+                            Bandung & Jakarta Timur, Indonesia
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 py-8 px-4 text-center text-sm text-slate-500">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p>© 2026 <span class="text-slate-300 font-medium">Marchelo Michaell Maramis</span>. All rights reserved.</p>
+            <p class="text-xs">Teknik Komputer • Telkom University</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript for Interactivity -->
+    <script>
+        // 1. Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // 2. Typing Effect on Hero Subtitle
+        const roles = [
+            "Computer Engineering Student",
+            "Web Developer",
+            "Backend Developer (PHP & Database)",
+            "Game Dev",
+            "UI/UX Designer"
+        ];
+        let roleIndex = 0;
+        let charIndex = 0;
+        let isDeleting = false;
+        const typingElement = document.getElementById('typing-text');
+
+        function typeEffect() {
+            const currentRole = roles[roleIndex];
+            if (isDeleting) {
+                typingElement.textContent = currentRole.substring(0, charIndex - 1);
+                charIndex--;
+            } else {
+                typingElement.textContent = currentRole.substring(0, charIndex + 1);
+                charIndex++;
+            }
+
+            let speed = isDeleting ? 45 : 85;
+            if (!isDeleting && charIndex === currentRole.length) {
+                speed = 1800; // Pause at end
+                isDeleting = true;
+            } else if (isDeleting && charIndex === 0) {
+                isDeleting = false;
+                roleIndex = (roleIndex + 1) % roles.length;
+                speed = 400;
+            }
+            setTimeout(typeEffect, speed);
+        }
+        typeEffect();
+
+        // 3. Profile Photo Upload using FileReader API (Local Preview)
+        const photoInput = document.getElementById('photo-upload-input');
+        const profilePreview = document.getElementById('profile-img-preview');
+        const uploadFeedback = document.getElementById('upload-feedback');
+
+        function triggerPhotoUpload() {
+            photoInput.click();
+        }
+
+        photoInput.addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showUploadMessage("Mohon pilih file gambar yang valid.", true);
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                profilePreview.src = e.target.result;
+                showUploadMessage("Foto profil berhasil diperbarui!", false);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function showUploadMessage(msg, isError) {
+            uploadFeedback.textContent = msg;
+            uploadFeedback.className = `text-xs mt-2 h-4 transition-opacity opacity-100 ${isError ? 'text-rose-400' : 'text-sky-300'}`;
+            setTimeout(() => {
+                uploadFeedback.classList.remove('opacity-100');
+                uploadFeedback.classList.add('opacity-0');
+            }, 3000);
+        }
+
+        // 4. Copy Email Function (with execCommand fallback for iFrame safety)
+        function copyEmail() {
+            const email = "marchellomichaellmaramis2724@gmail.com";
+            const tempInput = document.createElement("textarea");
+            tempInput.value = email;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+
+            const btnSpan = document.querySelector("#copy-email-btn span");
+            const originalText = btnSpan.textContent;
+            btnSpan.textContent = "Email Tersalin!";
+            setTimeout(() => {
+                btnSpan.textContent = originalText;
+            }, 2200);
+        }
+
+        // 5. Project Category Filter
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const projectCards = document.querySelectorAll('.project-card');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Reset active styles
+                filterButtons.forEach(b => {
+                    b.classList.remove('bg-sky-500', 'text-slate-950');
+                    b.classList.add('glass-card', 'text-slate-300');
+                });
+                // Set active style
+                btn.classList.remove('glass-card', 'text-slate-300');
+                btn.classList.add('bg-sky-500', 'text-slate-950');
+
+                const filter = btn.getAttribute('data-filter');
+                projectCards.forEach(card => {
+                    const category = card.getAttribute('data-category');
+                    if (filter === 'all' || category === filter) {
+                        card.style.display = 'flex';
+                        card.animate([
+                            { opacity: 0, transform: 'scale(0.97)' },
+                            { opacity: 1, transform: 'scale(1)' }
+                        ], { duration: 260, easing: 'ease-out' });
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // 6. Scroll Reveal Animation using IntersectionObserver
+        const revealElements = document.querySelectorAll('.reveal');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        revealElements.forEach(el => observer.observe(el));
+
+        // 7. Subtle Minimalist Particle Background (Canvas)
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let width, height;
+
+        function resizeCanvas() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initParticles();
+        }
+
+        function initParticles() {
+            particles = [];
+            const count = Math.min(Math.floor((width * height) / 34000), 40);
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    vy: (Math.random() - 0.5) * 0.25,
+                    radius: Math.random() * 1.4 + 0.6,
+                    color: i % 2 === 0 ? '#7dd3fc' : '#94a3b8'
+                });
+            }
+        }
+
+        function drawParticles() {
+            ctx.clearRect(0, 0, width, height);
+
+            // Connect nearby particles very softly
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 115) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(148, 163, 184, ${0.1 * (1 - dist / 115)})`;
+                        ctx.lineWidth = 0.6;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+
+            // Draw and update each particle
+            particles.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                ctx.fillStyle = p.color;
+                ctx.fill();
+
+                p.x += p.vx;
+                p.y += p.vy;
+
+                if (p.x < 0 || p.x > width) p.vx *= -1;
+                if (p.y < 0 || p.y > height) p.vy *= -1;
+            });
+
+            requestAnimationFrame(drawParticles);
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.onload = function() {
+            resizeCanvas();
+            drawParticles();
+        };
+    </script>
+</body>
+</html>
